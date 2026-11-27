@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+!data/.gitkeep
+.DS_Store
+.env
+snapshot/
+build/

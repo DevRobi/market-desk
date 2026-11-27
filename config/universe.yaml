@@ -1,0 +1,102 @@
+# Market Desk universe. Symbols are Yahoo Finance tickers.
+#   section: equity -> the Equity desk (default view)
+#   section: macro  -> the Macro chart pack (separate page)
+#   unit: price -> % changes;  unit: yield -> quoted in %, changes in basis points
+#   calendar: weekday | daily (7-day markets such as crypto)
+# Holdings (config/positions.csv) and the watchlist (config/watchlist.csv) are
+# added to the equity section automatically.
+groups:
+  # ------------------------------------------------------------------ equity
+  - name: Global indices
+    section: equity
+    instruments:
+      - {symbol: "^GSPC", name: "S&P 500"}
+      - {symbol: "^NDX", name: "Nasdaq 100"}
+      - {symbol: "^RUT", name: "Russell 2000"}
+      - {symbol: "^STOXX50E", name: "Euro Stoxx 50"}
+      - {symbol: "^FTSE", name: "FTSE 100"}
+      - {symbol: "^GDAXI", name: "DAX"}
+      - {symbol: "^N225", name: "Nikkei 225"}
+      - {symbol: "^HSI", name: "Hang Seng"}
+      # 000300.SS (CSI 300) dropped: Yahoo serves only the latest bar (caught by history_depth)
+      - {symbol: "000001.SS", name: "Shanghai Composite"}
+      - {symbol: "^BVSP", name: "Bovespa"}
+      - {symbol: "^VIX", name: "VIX"}
+  - name: US sectors
+    section: equity
+    instruments:
+      - {symbol: "XLK", name: "Technology"}
+      - {symbol: "XLC", name: "Communication"}
+      - {symbol: "XLY", name: "Cons. discretionary"}
+      - {symbol: "XLP", name: "Cons. staples"}
+      - {symbol: "XLF", name: "Financials"}
+      - {symbol: "XLV", name: "Health care"}
+      - {symbol: "XLI", name: "Industrials"}
+      - {symbol: "XLE", name: "Energy"}
+      - {symbol: "XLB", name: "Materials"}
+      - {symbol: "XLU", name: "Utilities"}
+      - {symbol: "XLRE", name: "Real estate"}
+  - name: US style and factors
+    section: equity
+    instruments:
+      - {symbol: "SPY", name: "S&P 500 (cap weight)"}
+      - {symbol: "RSP", name: "S&P 500 equal weight"}
+      - {symbol: "IWM", name: "Small caps"}
+      - {symbol: "IWF", name: "Large growth"}
+      - {symbol: "IWD", name: "Large value"}
+      - {symbol: "MTUM", name: "Momentum"}
+      - {symbol: "QUAL", name: "Quality"}
+      - {symbol: "USMV", name: "Min volatility"}
+  # ------------------------------------------------------------------- macro
+  - name: Rates
+    section: macro
+    unit: yield
+    instruments:
+      - {symbol: "^IRX", name: "US 3M bill"}
+      - {symbol: "^FVX", name: "US 5Y"}
+      - {symbol: "^TNX", name: "US 10Y"}
+      - {symbol: "^TYX", name: "US 30Y"}
+  - name: FX
+    section: macro
+    instruments:
+      - {symbol: "DX-Y.NYB", name: "Dollar index"}
+      - {symbol: "EURUSD=X", name: "EUR/USD"}
+      - {symbol: "USDJPY=X", name: "USD/JPY"}
+      - {symbol: "GBPUSD=X", name: "GBP/USD"}
+      - {symbol: "USDCNY=X", name: "USD/CNY"}
+      - {symbol: "AUDUSD=X", name: "AUD/USD"}
+  - name: Commodities
+    section: macro
+    instruments:
+      - {symbol: "CL=F", name: "WTI crude"}
+      - {symbol: "BZ=F", name: "Brent crude"}
+      - {symbol: "NG=F", name: "US natural gas"}
+      - {symbol: "GC=F", name: "Gold"}
+      - {symbol: "SI=F", name: "Silver"}
+      - {symbol: "HG=F", name: "Copper"}
+      - {symbol: "ZC=F", name: "Corn"}
+  - name: Credit and duration
+    section: macro
+    instruments:
+      - {symbol: "HYG", name: "US high yield ETF"}
+      - {symbol: "LQD", name: "US IG credit ETF"}
+      - {symbol: "IEF", name: "7-10Y Treasury ETF"}
+      - {symbol: "TLT", name: "20Y+ Treasury ETF"}
+      - {symbol: "TIP", name: "TIPS ETF"}
+  - name: Crypto
+    section: macro
+    calendar: daily
+    instruments:
+      - {symbol: "BTC-USD", name: "Bitcoin"}
+      - {symbol: "ETH-USD", name: "Ether"}
+
+# Series computed from the ones above (not fetched). op "-" = spread, "/" = ratio.
+derived:
+  - {symbol: "US10Y-3M", name: "Curve: 10Y − 3M", group: "Rates", section: macro, unit: yield, a: "^TNX", op: "-", b: "^IRX"}
+  - {symbol: "US30Y-5Y", name: "Curve: 30Y − 5Y", group: "Rates", section: macro, unit: yield, a: "^TYX", op: "-", b: "^FVX"}
+  - {symbol: "CU/AU", name: "Copper / gold", group: "Commodities", section: macro, a: "HG=F", op: "/", b: "GC=F"}
+  - {symbol: "AU/AG", name: "Gold / silver", group: "Commodities", section: macro, a: "GC=F", op: "/", b: "SI=F"}
+  - {symbol: "HYG/IEF", name: "Credit risk appetite (HYG / IEF)", group: "Credit and duration", section: macro, a: "HYG", op: "/", b: "IEF"}
+  - {symbol: "RSP/SPY", name: "Breadth: equal / cap weight", group: "US style and factors", section: equity, a: "RSP", op: "/", b: "SPY"}
+  - {symbol: "IWM/SPY", name: "Small / large caps", group: "US style and factors", section: equity, a: "IWM", op: "/", b: "SPY"}
+  - {symbol: "IWF/IWD", name: "Growth / value", group: "US style and factors", section: equity, a: "IWF", op: "/", b: "IWD"}

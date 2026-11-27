@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Desk · EOD {{ as_of }}</title>
+<style>
+  :root { --ink:#0f172a; --ink2:#475569; --muted:#94a3b8; --line:#e2e8f0; --bg:#f8fafc; --card:#fff;
+          --up:#047857; --down:#b91c1c; --pass:#047857; --warn:#b45309; --fail:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; }
+  .wrap { max-width:1040px; margin:0 auto; padding:28px 20px 48px; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; border-bottom:2px solid var(--ink); padding-bottom:12px; }
+  h1 { margin:0; font-size:22px; letter-spacing:-.01em; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink2); margin:28px 0 8px; }
+  .sub { color:var(--ink2); font-size:12px; }
+  .pill { display:inline-block; font-weight:600; font-size:12px; padding:3px 10px; border-radius:999px; border:1px solid currentColor; }
+  .pill.PASS { color:var(--pass); } .pill.WARN { color:var(--warn); } .pill.FAIL { color:var(--fail); }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:16px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:12px 14px; }
+  .kpi .l { font-size:11px; color:var(--ink2); text-transform:uppercase; letter-spacing:.05em; }
+  .kpi .v { font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; margin-top:2px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  th, td { padding:6px 10px; text-align:right; font-variant-numeric:tabular-nums; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { font-size:11px; font-weight:600; color:var(--ink2); background:#f1f5f9; text-transform:uppercase; letter-spacing:.04em; }
+  td.l, th.l { text-align:left; } tr:last-child td { border-bottom:none; }
+  .sym { color:var(--muted); font-size:11px; margin-left:6px; }
+  .up { color:var(--up); } .down { color:var(--down); } .flat { color:var(--ink2); }
+  .range { position:relative; width:72px; height:6px; background:#e2e8f0; border-radius:3px; display:inline-block; vertical-align:middle; }
+  .range-dot { position:absolute; top:-2px; width:10px; height:10px; margin-left:-5px; border-radius:50%; background:#1e293b; border:2px solid #fff; }
+  .sev { font-weight:600; font-size:11px; } .sev.FAIL { color:var(--fail); } .sev.WARN { color:var(--warn); } .sev.PASS { color:var(--pass); }
+  .tw { overflow-x:auto; border-radius:6px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .note { font-size:12px; color:var(--ink2); margin-top:6px; }
+  footer { margin-top:32px; color:var(--muted); font-size:11px; }
+  @media (max-width:760px) { .kpis { grid-template-columns:repeat(2,1fr); } .grid2 { grid-template-columns:1fr; } .hide-sm { display:none; } }
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <div>
+    <h1>Market Desk — end of day</h1>
+    <div class="sub">Closes as of {{ as_of }} · generated {{ generated }}</div>
+  </div>
+  <div style="text-align:right">
+    <span class="pill {{ status }}">Data {{ status }}</span>
+    <div class="sub">{{ counts.FAIL }} fail · {{ counts.WARN }} warn · {{ counts.PASS }} pass</div>
+  </div>
+</header>
+
+{% if totals %}
+<div class="kpis">
+  <div class="kpi"><div class="l">Market value (USD)</div><div class="v">{{ totals.mv }}</div></div>
+  <div class="kpi"><div class="l">Day P&amp;L (USD)</div><div class="v {{ totals.t_day }}">{{ totals.day }}</div><div class="sub {{ totals.t_day }}">{{ totals.day_pct }}</div></div>
+  <div class="kpi"><div class="l">Unrealized (USD)</div><div class="v {{ totals.t_ret }}">{{ totals.unreal }}</div><div class="sub {{ totals.t_ret }}">{{ totals.ret }} on cost</div></div>
+  <div class="kpi"><div class="l">Unusual moves</div><div class="v">{{ movers|length }}</div><div class="sub">|move| ≥ 2σ of 60-day vol</div></div>
+</div>
+
+<h2>Positions</h2>
+<div class="tw"><table>
+  <tr><th class="l">Position</th><th>Ccy</th><th class="hide-sm">Qty</th><th>Last</th><th>1D</th><th>Day P&amp;L $</th><th>MV $</th><th>Weight</th><th>Return</th><th class="hide-sm">Unrealized $</th></tr>
+  {% for p in positions %}
+  <tr><td class="l">{{ p.name }}<span class="sym">{{ p.symbol }}</span></td><td>{{ p.currency }}</td><td class="hide-sm">{{ p.qty }}</td>
+      <td>{{ p.last }}</td><td class="{{ p.t_day }}">{{ p.day }}</td><td class="{{ p.t_day }}">{{ p.day_usd }}</td><td>{{ p.mv }}</td>
+      <td>{{ p.weight }}</td><td class="{{ p.t_ret }}">{{ p.ret }}</td><td class="hide-sm {{ p.t_ret }}">{{ p.unreal }}</td></tr>
+  {% endfor %}
+</table></div>
+<div class="note">Return is in the listing currency. USD figures convert cost at today's FX, so they exclude FX moves since entry. GBp listings are quoted in pence.</div>
+{% endif %}
+
+{% if movers %}
+<h2>Equity moves outside the normal range</h2>
+<div class="tw"><table>
+  <tr><th class="l">Instrument</th><th>1D</th><th>vs 60-day vol</th></tr>
+  {% for m in movers %}<tr><td class="l">{{ m.name }}<span class="sym">{{ m.symbol }}</span></td><td class="{{ m.t }}">{{ m.chg }}</td><td>{{ m.z }}</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+
+{% set ns = namespace(macro=false) %}
+{% for g in groups %}
+{% if g.section == 'macro' and not ns.macro %}{% set ns.macro = true %}
+<h2 style="margin-top:40px;border-top:2px solid var(--ink);padding-top:14px;color:var(--ink)">Macro backdrop</h2>
+{% endif %}
+<h2>{{ g.name }}</h2>
+<div class="tw"><table>
+  <tr><th class="l">Instrument</th><th class="hide-sm">Date</th><th>Last</th><th>1D</th><th>1W</th><th>1M</th><th>YTD</th><th class="hide-sm">52w range</th><th class="hide-sm">3M</th></tr>
+  {% for r in g.rows %}
+  <tr><td class="l">{{ r.name }}<span class="sym">{{ r.symbol }}</span></td><td class="hide-sm sub">{{ r.date }}</td><td>{{ r.last }}</td>
+      <td class="{{ r.t_1d }}">{{ r['1d'] }}</td><td class="{{ r.t_1w }}">{{ r['1w'] }}</td><td class="{{ r.t_1m }}">{{ r['1m'] }}</td><td class="{{ r.t_ytd }}">{{ r.ytd }}</td>
+      <td class="hide-sm">{{ r.range|safe_svg|safe }}</td><td class="hide-sm">{{ r.spark|safe_svg|safe }}</td></tr>
+  {% endfor %}
+</table></div>
+{% endfor %}
+<div class="note">Rates are yields in percent; their changes are in basis points.</div>
+
+<h2>Data checks</h2>
+<div class="tw"><table>
+  <tr><th class="l">Severity</th><th class="l">Check</th><th class="l">Symbol</th><th class="l">Detail</th></tr>
+  {% for c in checks %}
+  <tr><td class="l"><span class="sev {{ c.severity }}">{{ c.severity }}</span></td><td class="l">{{ c.check }}</td><td class="l">{{ c.symbol }}</td><td class="l" style="white-space:normal">{{ c.detail }}</td></tr>
+  {% endfor %}
+</table></div>
+
+{% if ingest %}
+<h2>Recent file loads</h2>
+<div class="tw"><table>
+  <tr><th class="l">File</th><th class="l">Status</th><th>Rows in</th><th>Loaded</th><th>Rejected</th><th class="l">Notes</th></tr>
+  {% for i in ingest %}
+  <tr><td class="l">{{ i.file }}</td><td class="l">{{ i.status }}</td><td>{{ i.rows_in }}</td><td>{{ i.rows_loaded }}</td><td>{{ i.rows_rejected }}</td><td class="l" style="white-space:normal">{{ i.message }}</td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+
+<footer>Market Desk · data from Yahoo Finance (delayed, unofficial) · sample positions · not investment advice</footer>
+</div></body></html>

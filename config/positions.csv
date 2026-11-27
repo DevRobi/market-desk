@@ -1,0 +1,7 @@
+symbol,name,quantity,cost_basis,currency
+BRK-B,Berkshire Hathaway B,40,410.00,USD
+GOOGL,Alphabet A,60,165.00,USD
+META,Meta Platforms,20,520.00,USD
+ASML.AS,ASML Holding,10,680.00,EUR
+7974.T,Nintendo,150,8200,JPY
+RR.L,Rolls-Royce Holdings,1500,520.0,GBp

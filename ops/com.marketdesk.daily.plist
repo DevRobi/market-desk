@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Runs the Market Desk pipeline at 07:00 on weekdays. Edit the two paths if the project moves. -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.marketdesk.daily</string>
+  <key>WorkingDirectory</key><string>/path/to/market-desk</string>
+  <key>ProgramArguments</key><array>
+    <string>/path/to/market-desk/.venv/bin/python</string>
+    <string>-m</string><string>marketdesk</string><string>run</string><string>--period</string><string>1mo</string>
+  </array>
+  <key>StartCalendarInterval</key><array>
+    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>/tmp/marketdesk.out</string>
+  <key>StandardErrorPath</key><string>/tmp/marketdesk.err</string>
+</dict></plist>

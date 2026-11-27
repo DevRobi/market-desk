@@ -1,0 +1,186 @@
+# Macro chart book. Every chart is one entry; edit freely.
+#
+# series:  FRED:<id>  (Federal Reserve Economic Data; needs FRED_API_KEY)
+#          Y:<symbol> (Yahoo Finance daily market data)
+#          expr: an arithmetic expression over those, e.g. "FRED:DGS10 - FRED:DGS2"
+# transform: level (default) | yoy (% change over 12 months) | ann3m (3-month change, annualised)
+#            | chg12 (12-month change in the series' own units) | k (divide by 1,000) | ma4 (4-period average)
+# unit:    label shown on the chart; "pct" values are already in percent
+# why:     one line on why the chart matters
+#
+# Themes follow what macro investors are publicly known to watch: liquidity, the Fed,
+# real rates, the dollar, credit, growth, inflation, labour, housing and cross-asset signals.
+
+themes:
+  - name: Fed & liquidity
+    charts:
+      - {id: fedfunds, name: Effective fed funds rate, series: "FRED:DFF", unit: "%", why: The price of money; everything else is priced off it}
+      - {id: sofr, name: SOFR, series: "FRED:SOFR", unit: "%", why: Overnight secured funding rate; spikes signal plumbing stress}
+      - {id: walcl, name: Fed balance sheet, series: "FRED:WALCL", transform: k, unit: "$bn", why: QE adds liquidity, QT drains it}
+      - {id: rrp, name: Overnight reverse repo, series: "FRED:RRPONTSYD", unit: "$bn", why: Idle cash parked at the Fed; draining it supported markets in 2023-24}
+      - {id: tga, name: Treasury General Account, series: "FRED:WTREGEN", transform: k, unit: "$bn", why: Treasury cash at the Fed; a rising TGA drains bank reserves}
+      - {id: reserves, name: Bank reserves, series: "FRED:WRESBAL", transform: k, unit: "$bn", why: Scarce reserves preceded the 2019 repo spike}
+      - {id: netliq, name: "Net liquidity (Fed assets - TGA - RRP)", series: {expr: "FRED:WALCL/1000 - FRED:WTREGEN/1000 - FRED:RRPONTSYD"}, unit: "$bn", why: Popular proxy for liquidity available to markets; tracked equities closely 2020-23}
+      - {id: m2yoy, name: M2 money supply, series: "FRED:M2SL", transform: yoy, unit: "% y/y", why: Money growth; negative M2 in 2023 was unprecedented}
+      - {id: bankcredit, name: Bank credit, series: "FRED:TOTBKCR", transform: yoy, unit: "% y/y", why: Credit creation by banks feeds spending}
+      - {id: ciloans, name: Business loans, series: "FRED:BUSLOANS", transform: yoy, unit: "% y/y", why: Corporate borrowing appetite}
+      - {id: sloos, name: Banks tightening C&I lending standards, series: "FRED:DRTSCILM", unit: "% net", why: Senior loan officer survey; leads credit and the cycle}
+
+  - name: Rates & curve
+    charts:
+      - {id: t3m, name: US 3-month bill, series: "FRED:DGS3MO", unit: "%", why: Market's near-term policy path}
+      - {id: t2y, name: US 2-year, series: "FRED:DGS2", unit: "%", why: The policy-expectations tenor}
+      - {id: t10y, name: US 10-year, series: "FRED:DGS10", unit: "%", why: The global discount rate}
+      - {id: t30y, name: US 30-year, series: "FRED:DGS30", unit: "%", why: Long-run inflation and fiscal risk premium}
+      - {id: c2s10s, name: "Curve: 10y - 2y", series: "FRED:T10Y2Y", unit: "pct pts", why: Inversion has preceded recessions; the re-steepening is often the late signal}
+      - {id: c3m10y, name: "Curve: 10y - 3m", series: "FRED:T10Y3M", unit: "pct pts", why: The Fed's preferred recession indicator}
+      - {id: c5s30s, name: "Curve: 30y - 5y", series: {expr: "FRED:DGS30 - FRED:DGS5"}, unit: "pct pts", why: Term premium and fiscal worries show up at the long end}
+      - {id: real10, name: 10-year real yield (TIPS), series: "FRED:DFII10", unit: "%", why: Real cost of capital; drives gold and long-duration growth stocks}
+      - {id: termprem, name: 10-year term premium (Kim-Wright), series: "FRED:THREEFYTP10", unit: "%", why: Compensation for holding duration; rising = bond vigilantes}
+      - {id: move, name: MOVE index (bond volatility), series: "Y:^MOVE", unit: index, why: Treasury volatility; spikes tighten financial conditions}
+      - {id: mort30, name: 30-year mortgage rate, series: "FRED:MORTGAGE30US", unit: "%", why: Transmission of rates to housing}
+      - {id: de10, name: Germany 10-year, series: "FRED:IRLTLT01DEM156N", unit: "%", why: Europe's benchmark yield}
+      - {id: jp10, name: Japan 10-year, series: "FRED:IRLTLT01JPM156N", unit: "%", why: The end of yield-curve control matters for global flows}
+      - {id: uk10, name: UK 10-year, series: "FRED:IRLTLT01GBM156N", unit: "%", why: Gilt crises (2022) show fiscal risk premia}
+
+  - name: Inflation
+    charts:
+      - {id: cpi, name: CPI, series: "FRED:CPIAUCSL", transform: yoy, unit: "% y/y", why: Headline inflation}
+      - {id: corecpi, name: Core CPI, series: "FRED:CPILFESL", transform: yoy, unit: "% y/y", why: Inflation ex food & energy}
+      - {id: corecpi3m, name: "Core CPI, 3-month annualised", series: "FRED:CPILFESL", transform: ann3m, unit: "% ann.", why: Recent momentum, ahead of the y/y number}
+      - {id: corepce, name: Core PCE (Fed target), series: "FRED:PCEPILFE", transform: yoy, unit: "% y/y", why: The measure the Fed targets at 2%}
+      - {id: supercore, name: Services ex shelter (CPI), series: "FRED:CUSR0000SASLE", transform: yoy, unit: "% y/y", why: Wage-driven services inflation the Fed watches}
+      - {id: shelter, name: Shelter CPI, series: "FRED:CUSR0000SAH1", transform: yoy, unit: "% y/y", why: Largest CPI component; lags market rents by about a year}
+      - {id: sticky, name: Sticky-price CPI (Atlanta Fed), series: "FRED:STICKCPIM157SFRBATL", unit: "% y/y", why: Slow-moving prices; harder to bring down}
+      - {id: ppi, name: Producer prices, series: "FRED:PPIACO", transform: yoy, unit: "% y/y", why: Pipeline pressure upstream of CPI}
+      - {id: wages, name: Average hourly earnings, series: "FRED:CES0500000003", transform: yoy, unit: "% y/y", why: Wage growth above ~3.5% is hard to square with 2% inflation}
+      - {id: eci, name: Employment cost index, series: "FRED:ECIALLCIV", transform: yoy, unit: "% y/y", why: The cleanest wage measure}
+      - {id: be5, name: 5-year breakeven inflation, series: "FRED:T5YIE", unit: "%", why: Market-implied inflation expectations}
+      - {id: be5y5y, name: 5y5y forward inflation expectation, series: "FRED:T5YIFR", unit: "%", why: Long-run expectations; the Fed's credibility gauge}
+      - {id: umichinf, name: Consumer 1-year inflation expectation (UMich), series: "FRED:MICH", unit: "%", why: Household expectations feed wage demands}
+      - {id: gasoline, name: Gasoline price, series: "FRED:APU000074714", unit: "$/gal", why: The most visible price to consumers}
+
+  - name: Growth & activity
+    charts:
+      - {id: gdpnow, name: GDPNow (Atlanta Fed nowcast), series: "FRED:GDPNOW", unit: "% q/q ann.", why: Real-time estimate of current-quarter growth}
+      - {id: gdp, name: Real GDP, series: "FRED:GDPC1", transform: yoy, unit: "% y/y", why: The economy's size}
+      - {id: indpro, name: Industrial production, series: "FRED:INDPRO", transform: yoy, unit: "% y/y", why: Goods-side cycle}
+      - {id: capu, name: Capacity utilisation, series: "FRED:TCU", unit: "%", why: Slack in factories; high = inflation pressure}
+      - {id: retail, name: Retail sales, series: "FRED:RSAFS", transform: yoy, unit: "% y/y", why: Nominal consumer spending}
+      - {id: realretail, name: Real retail sales, series: "FRED:RRSFS", transform: yoy, unit: "% y/y", why: Spending after inflation}
+      - {id: corecapex, name: Core capital goods orders, series: "FRED:NEWORDER", transform: yoy, unit: "% y/y", why: Business investment intentions}
+      - {id: cfnai, name: Chicago Fed National Activity (3-mo avg), series: "FRED:CFNAIMA3", unit: index, why: Below -0.7 has signalled recessions}
+      - {id: philly, name: Philadelphia Fed manufacturing survey, series: "FRED:GACDFSA066MSFRBPHI", unit: diffusion, why: Early regional read on manufacturing}
+      - {id: empire, name: Empire State manufacturing survey, series: "FRED:GACDISA066MSFRBNY", unit: diffusion, why: First manufacturing survey each month}
+      - {id: copgold, name: "Copper / gold ratio", series: {expr: "Y:HG=F / Y:GC=F * 100"}, unit: ratio, why: Growth vs fear; tracks the 10-year yield}
+
+  - name: Labour
+    charts:
+      - {id: unrate, name: Unemployment rate, series: "FRED:UNRATE", unit: "%", why: The labour market's headline}
+      - {id: sahm, name: Sahm rule indicator, series: "FRED:SAHMREALTIME", unit: "pct pts", why: Above 0.5 has marked the start of every recession since 1970}
+      - {id: payrolls, name: Payrolls (12-month change), series: "FRED:PAYEMS", transform: chg12, unit: thousands, why: Jobs added over the past year}
+      - {id: claims, name: Initial jobless claims (4-wk avg), series: "FRED:ICSA", transform: ma4, unit: claims, why: Weekly, timely; a sustained rise precedes recessions}
+      - {id: contclaims, name: Continuing claims, series: "FRED:CCSA", unit: claims, why: How hard it is to find a new job}
+      - {id: openings, name: Job openings (JOLTS), series: "FRED:JTSJOL", unit: thousands, why: Labour demand}
+      - {id: quits, name: Quits rate, series: "FRED:JTSQUR", unit: "%", why: Worker confidence; leads wage growth}
+      - {id: prime, name: Prime-age employment rate (25-54), series: "FRED:LNS12300060", unit: "%", why: Cleaner than unemployment; no participation distortion}
+      - {id: u6, name: U-6 underemployment, series: "FRED:U6RATE", unit: "%", why: Broadest measure of slack}
+
+  - name: Consumer & housing
+    charts:
+      - {id: sentiment, name: Consumer sentiment (UMich), series: "FRED:UMCSENT", unit: index, why: Mood of the consumer; very low readings have been contrarian buys}
+      - {id: saving, name: Personal saving rate, series: "FRED:PSAVERT", unit: "%", why: Cushion for consumer spending}
+      - {id: realincome, name: Real disposable income, series: "FRED:DSPIC96", transform: yoy, unit: "% y/y", why: Spending power after inflation}
+      - {id: realpce, name: Real consumer spending, series: "FRED:PCEC96", transform: yoy, unit: "% y/y", why: Two-thirds of GDP}
+      - {id: revolving, name: Revolving (card) credit, series: "FRED:REVOLSL", transform: yoy, unit: "% y/y", why: Consumers borrowing to spend}
+      - {id: carddelinq, name: Credit card delinquency rate, series: "FRED:DRCCLACBS", unit: "%", why: Stress at the lower end of the consumer}
+      - {id: starts, name: Housing starts, series: "FRED:HOUST", unit: "k units ann.", why: Housing leads the cycle}
+      - {id: permits, name: Building permits, series: "FRED:PERMIT", unit: "k units ann.", why: Leads starts}
+      - {id: newhome, name: New home sales, series: "FRED:HSN1F", unit: "k ann.", why: Builders' demand}
+      - {id: existing, name: Existing home sales, series: "FRED:EXHOSLUSM495S", transform: k, unit: "k ann.", why: Frozen by mortgage lock-in}
+      - {id: caseshiller, name: Case-Shiller home prices, series: "FRED:CSUSHPINSA", transform: yoy, unit: "% y/y", why: Household wealth and shelter inflation}
+      - {id: homebuilders, name: "Homebuilders vs S&P (XHB / SPY)", series: {expr: "Y:XHB / Y:SPY"}, unit: ratio, why: Market's read on housing}
+
+  - name: Credit & financial conditions
+    charts:
+      - {id: hyoas, name: High-yield spread, series: "FRED:BAMLH0A0HYM2", unit: "pct pts", why: The single best risk-appetite gauge; widening precedes trouble}
+      - {id: igoas, name: Investment-grade spread, series: "FRED:BAMLC0A0CM", unit: "pct pts", why: Corporate funding costs}
+      - {id: cccoas, name: CCC spread, series: "FRED:BAMLH0A3HYC", unit: "pct pts", why: The weakest borrowers move first}
+      - {id: emoas, name: Emerging-market corporate spread, series: "FRED:BAMLEMCBPIOAS", unit: "pct pts", why: EM stress and the dollar}
+      - {id: nfci, name: Chicago Fed financial conditions, series: "FRED:NFCI", unit: index, why: Above 0 = tighter than average}
+      - {id: stress, name: St. Louis Fed financial stress, series: "FRED:STLFSI4", unit: index, why: Composite of 18 stress indicators}
+      - {id: hygief, name: "Credit risk appetite (HYG / IEF)", series: {expr: "Y:HYG / Y:IEF"}, unit: ratio, why: Daily market version of credit spreads}
+      - {id: banks, name: "Regional banks vs S&P (KRE / SPY)", series: {expr: "Y:KRE / Y:SPY"}, unit: ratio, why: Banks lead credit; the 2023 bank run started here}
+      - {id: lev, name: Leveraged loans (BKLN), series: "Y:BKLN", unit: price, why: Floating-rate credit to riskier companies}
+      - {id: emb, name: EM sovereign bonds (EMB), series: "Y:EMB", unit: price, why: Dollar-denominated EM debt}
+
+  - name: Dollar & FX
+    charts:
+      - {id: dxy, name: Dollar index (DXY), series: "Y:DX-Y.NYB", unit: index, why: Strong dollar tightens global financial conditions}
+      - {id: broaddollar, name: Broad trade-weighted dollar, series: "FRED:DTWEXBGS", unit: index, why: The Fed's dollar measure, against 26 currencies}
+      - {id: emdollar, name: Dollar vs emerging markets, series: "FRED:DTWEXEMEGS", unit: index, why: Pressure on EM borrowers}
+      - {id: eurusd, name: EUR/USD, series: "Y:EURUSD=X", unit: rate, why: Largest currency pair}
+      - {id: usdjpy, name: USD/JPY, series: "Y:USDJPY=X", unit: rate, why: Carry-trade barometer; sharp yen rallies unwind risk}
+      - {id: usdcny, name: USD/CNY (yuan), series: "Y:USDCNY=X", unit: rate, why: "China's policy signal; Yahoo has no offshore (CNH) history"}
+      - {id: usdmxn, name: USD/MXN, series: "Y:USDMXN=X", unit: rate, why: Most liquid EM currency; risk-on proxy}
+      - {id: usdbrl, name: USD/BRL, series: "Y:USDBRL=X", unit: rate, why: Commodity-linked EM}
+      - {id: usdinr, name: USD/INR, series: "Y:USDINR=X", unit: rate, why: India, a key growth market}
+      - {id: audjpy, name: "AUD/JPY (risk-on cross)", series: {expr: "Y:AUDUSD=X * Y:USDJPY=X"}, unit: rate, why: Classic global risk-appetite cross}
+      - {id: usdchf, name: USD/CHF, series: "Y:USDCHF=X", unit: rate, why: Safe-haven flows}
+
+  - name: Commodities
+    charts:
+      - {id: wti, name: WTI crude, series: "Y:CL=F", unit: "$/bbl", why: Energy and headline inflation}
+      - {id: brent, name: Brent crude, series: "Y:BZ=F", unit: "$/bbl", why: Global oil benchmark}
+      - {id: natgas, name: US natural gas, series: "Y:NG=F", unit: "$/MMBtu", why: Power and industry costs}
+      - {id: gold, name: Gold, series: "Y:GC=F", unit: "$/oz", why: Real rates, central-bank buying and fear}
+      - {id: silver, name: Silver, series: "Y:SI=F", unit: "$/oz", why: Industrial plus monetary metal}
+      - {id: copper, name: Copper, series: "Y:HG=F", unit: "$/lb", why: Dr. Copper, the growth gauge}
+      - {id: platinum, name: Platinum, series: "Y:PL=F", unit: "$/oz", why: Auto and industrial demand}
+      - {id: wheat, name: Wheat, series: "Y:ZW=F", unit: "c/bu", why: Food inflation}
+      - {id: corn, name: Corn, series: "Y:ZC=F", unit: "c/bu", why: Feed and ethanol}
+      - {id: soy, name: Soybeans, series: "Y:ZS=F", unit: "c/bu", why: China demand}
+      - {id: coffee, name: Coffee, series: "Y:KC=F", unit: "c/lb", why: Soft-commodity inflation}
+      - {id: uranium, name: Uranium miners (URA), series: "Y:URA", unit: price, why: Nuclear build-out theme}
+      - {id: goldminers, name: Gold miners (GDX), series: "Y:GDX", unit: price, why: Levered gold}
+      - {id: metalsmining, name: Metals & mining (XME), series: "Y:XME", unit: price, why: Industrial metals equities}
+      - {id: oilgold, name: "Oil / gold ratio", series: {expr: "Y:CL=F / Y:GC=F * 100"}, unit: ratio, why: Growth-sensitive vs defensive commodity}
+      - {id: goldsilver, name: "Gold / silver ratio", series: {expr: "Y:GC=F / Y:SI=F"}, unit: ratio, why: High = defensive, low = reflation}
+
+  - name: Global
+    charts:
+      - {id: em_vs_spx, name: "Emerging vs US (EEM / SPY)", series: {expr: "Y:EEM / Y:SPY"}, unit: ratio, why: Rotations out of the US are rare but powerful}
+      - {id: china, name: China internet (KWEB), series: "Y:KWEB", unit: price, why: China policy sentiment}
+      - {id: fxi, name: China large caps (FXI), series: "Y:FXI", unit: price, why: China state-linked equities}
+      - {id: japan, name: Japan (EWJ), series: "Y:EWJ", unit: price, why: Corporate-governance reform story}
+      - {id: india, name: India (INDA), series: "Y:INDA", unit: price, why: Structural growth market}
+      - {id: korea, name: Korea (EWY), series: "Y:EWY", unit: price, why: Semiconductor and export cycle}
+      - {id: taiwan, name: Taiwan (EWT), series: "Y:EWT", unit: price, why: TSMC and the AI supply chain}
+      - {id: brazil, name: Brazil (EWZ), series: "Y:EWZ", unit: price, why: Commodities and high real rates}
+      - {id: mexico, name: Mexico (EWW), series: "Y:EWW", unit: price, why: Nearshoring}
+      - {id: germany, name: Germany (EWG), series: "Y:EWG", unit: price, why: Europe's industrial core}
+      - {id: uk, name: United Kingdom (EWU), series: "Y:EWU", unit: price, why: Value-heavy market}
+
+  - name: Equity internals & risk
+    charts:
+      - {id: spx, name: S&P 500, series: "Y:^GSPC", unit: index, why: The scoreboard}
+      - {id: vix, name: VIX, series: "Y:^VIX", unit: index, why: Equity fear gauge}
+      - {id: vixterm, name: "VIX term structure (VIX / VIX3M)", series: {expr: "Y:^VIX / Y:^VIX3M"}, unit: ratio, why: Above 1 = acute stress (backwardation)}
+      - {id: vvix, name: VVIX (volatility of VIX), series: "Y:^VVIX", unit: index, why: Demand for crash protection}
+      - {id: skew, name: CBOE SKEW, series: "Y:^SKEW", unit: index, why: Pricing of tail risk}
+      - {id: breadth, name: "Breadth: equal vs cap weight (RSP / SPY)", series: {expr: "Y:RSP / Y:SPY"}, unit: ratio, why: Narrow, mega-cap-led markets are fragile}
+      - {id: smallcaps, name: "Small vs large caps (IWM / SPY)", series: {expr: "Y:IWM / Y:SPY"}, unit: ratio, why: Small caps need easy credit}
+      - {id: semis, name: "Semis vs S&P (SMH / SPY)", series: {expr: "Y:SMH / Y:SPY"}, unit: ratio, why: Semis lead the market and the AI capex cycle}
+      - {id: discstaples, name: "Discretionary vs staples (XLY / XLP)", series: {expr: "Y:XLY / Y:XLP"}, unit: ratio, why: Consumer risk appetite}
+      - {id: betalowvol, name: "High beta vs low vol (SPHB / SPLV)", series: {expr: "Y:SPHB / Y:SPLV"}, unit: ratio, why: Pure risk-on / risk-off}
+      - {id: transutil, name: "Transports vs utilities (IYT / XLU)", series: {expr: "Y:IYT / Y:XLU"}, unit: ratio, why: Dow-theory style cyclicals vs defensives}
+      - {id: growthvalue, name: "Growth vs value (IWF / IWD)", series: {expr: "Y:IWF / Y:IWD"}, unit: ratio, why: Duration trade; sensitive to real yields}
+      - {id: goldspx, name: "Gold vs S&P", series: {expr: "Y:GC=F / Y:^GSPC"}, unit: ratio, why: Hard assets vs financial assets}
+      - {id: btc, name: Bitcoin, series: "Y:BTC-USD", unit: "$", why: Purest liquidity-sensitive asset}
+
+  - name: Fiscal
+    charts:
+      - {id: debt, name: Federal debt, series: "FRED:GFDEBTN", transform: k, unit: "$bn", why: Supply of Treasuries the market must absorb}
+      - {id: deficit, name: Federal surplus / deficit, series: "FRED:FYFSD", transform: k, unit: "$bn", why: Peacetime deficits of ~6% of GDP are unusual}
+      - {id: interest, name: Federal interest payments, series: "FRED:A091RC1Q027SBEA", unit: "$bn ann.", why: Interest now rivals defence spending}
+      - {id: profits, name: Corporate profits, series: "FRED:CP", transform: yoy, unit: "% y/y", why: What ultimately drives equities}
