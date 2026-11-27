@@ -89,11 +89,3 @@ Query the warehouse directly: `duckdb data/marketdesk.duckdb "select * from late
 
 Holdings and watchlist names link to their **tear sheet** ([Equity Tear Sheets](https://github.com/DevRobi/equity-tearsheets), my fundamentals app, `VALUELINE_URL`) for the next step, valuation.
 
-## What went wrong, and what I'd do differently
-
-- **Yahoo's CSI 300 history is one bar.** `000300.SS` returned only the latest day, so 1M/YTD/52-week figures would have been computed on nothing. My first completeness check only looked for gaps, so it passed. I added `history_depth`, which caught it, and swapped in the Shanghai Composite. Lesson: test the check against the failure you actually expect, not the one that's easy to write.
-- **Time zones make "today" ambiguous.** At 10pm New York time, Tokyo, Hong Kong and FX already have tomorrow's bar and US futures don't. Freshness and future-date checks need a one-day tolerance, and "1D change" means different calendar days for different rows. A production version should store the bar's exchange time zone.
-- **No exchange holiday calendar.** Chinese New Year shows up as a 6-day gap WARN. That's acceptable (it says "holiday?"), but `pandas_market_calendars` would turn it into a PASS.
-- **Cost is converted at today's FX**, so USD P&L excludes currency moves since entry. A real book needs trade-date FX.
-- **Yahoo is unofficial and delayed.** It's fine for my own morning read, not for a fund. The vendor-drop design is there so swapping the source is a one-function change.
-- **DuckDB 2.0 tripped me up**: a half-read query result blocks the connection. Every query now reads its result fully.
